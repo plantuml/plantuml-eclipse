@@ -1,0 +1,7 @@
+@startuml
+class ClassWithAbstractSuperclass [[java:net.sourceforge.plantuml.jdt.test.ClassWithAbstractSuperclass]] {
+}
+abstract class AbstractSuperclass [[java:net.sourceforge.plantuml.jdt.test.AbstractSuperclass]] {
+}
+AbstractSuperclass <|-- ClassWithAbstractSuperclass
+@enduml

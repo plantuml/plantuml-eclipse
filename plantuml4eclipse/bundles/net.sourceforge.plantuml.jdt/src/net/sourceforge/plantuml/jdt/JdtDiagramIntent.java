@@ -8,7 +8,6 @@ import java.util.Optional;
 import java.util.stream.Stream;
 
 import org.eclipse.core.resources.IResource;
-import org.eclipse.core.runtime.CoreException;
 import org.eclipse.jdt.core.Flags;
 import org.eclipse.jdt.core.IField;
 import org.eclipse.jdt.core.IJavaProject;
@@ -300,16 +299,17 @@ public class JdtDiagramIntent extends AbstractClassDiagramIntent<Collection<ITyp
 	private void generateRelatedType(final IType type, final String className, final String relation, final String classType, final StringBuilder result, final int genFlags, final String startLabel, final String middleLabel, final String endLabel) {
 		if (className != null && (! className.equals("Object"))) {
 			String link = null;
-			if (includes(genFlags, GEN_CLASS_HYPERLINKS)) {
-				try {
-					final IType relatedType = type.getJavaProject().findType(className);
-					if (relatedType != null) {
-						link = getHyperlink(relatedType);
-					}
-				} catch (final CoreException e) {
+			String resolvedClassType = classType;
+			final IType relatedType = resolveRelatedType(type, className);
+			if (relatedType != null) {
+				if (resolvedClassType == null) {
+					resolvedClassType = getClassType(relatedType);
+				}
+				if (includes(genFlags, GEN_CLASS_HYPERLINKS)) {
+					link = getHyperlink(relatedType);
 				}
 			}
-			appendClassStart(null, (classType != null ? classType : CLASS_TYPE), className, link, result);
+			appendClassStart(null, (resolvedClassType != null && !resolvedClassType.isEmpty() ? resolvedClassType : CLASS_TYPE), className, link, result);
 			appendClassEnd(result);
 			final String typeName = getTypeName(type, true);
 			if (relation == ASSOCIATION_RELATION) {
@@ -318,6 +318,22 @@ public class JdtDiagramIntent extends AbstractClassDiagramIntent<Collection<ITyp
 				appendRelation(className, false, startLabel, relation, null, typeName, false, endLabel, middleLabel, result);
 			}
 		}
+	}
+
+	private IType resolveRelatedType(final IType type, final String className) {
+		final int typeParametersPos = className.indexOf('<');
+		final String rawClassName = (typeParametersPos > 0 ? className.substring(0, typeParametersPos) : className);
+		IType relatedType = findType(rawClassName, type.getJavaProject());
+		if (relatedType == null) {
+			try {
+				final String[][] resolvedTypes = type.resolveType(rawClassName);
+				if (resolvedTypes != null && resolvedTypes.length > 0) {
+					relatedType = findType(Signature.toQualifiedName(resolvedTypes[0]), type.getJavaProject());
+				}
+			} catch (final JavaModelException e) {
+			}
+		}
+		return relatedType;
 	}
 
 	protected String getTypeName(String signature, final boolean includeTypeParameters) {
