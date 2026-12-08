@@ -15,5 +15,13 @@
 			sourceFileUri="platform:/plugin/net.sourceforge.plantuml.jdt.tests/src/net/sourceforge/plantuml/jdt/test/ClassWithoutMembers.java"
 			targetPath="/javaeditortest/src/net/sourceforge/plantuml/jdt/test"
 			/>
+		<testFile
+			sourceFileUri="platform:/plugin/net.sourceforge.plantuml.jdt.tests/src/net/sourceforge/plantuml/jdt/test/AbstractSuperclass.java"
+			targetPath="/javaeditortest/src/net/sourceforge/plantuml/jdt/test"
+			/>
+		<testFile
+			sourceFileUri="platform:/plugin/net.sourceforge.plantuml.jdt.tests/src/net/sourceforge/plantuml/jdt/test/ClassWithAbstractSuperclass.java"
+			targetPath="/javaeditortest/src/net/sourceforge/plantuml/jdt/test"
+			/>
 	</extension>
 </plugin>
